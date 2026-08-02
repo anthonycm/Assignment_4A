@@ -1,0 +1,27 @@
+VantageShield Enterprise Security
+Proposal Excerpt - Section 4: Pricing and Service Terms
+
+Section 4.1 Pricing. VantageShield's premium tier is offered at $55 per
+endpoint annually, inclusive of Managed Detection and Response (MDR)
+services, which provides continuous monitoring by VantageShield's
+security operations center in addition to the core endpoint agent.
+
+Section 4.2 Compliance. VantageShield maintains SOC 2 Type II
+certification and is FedRAMP Moderate authorized, reflecting the
+platform's use across federal and highly regulated commercial clients.
+
+Section 4.3 Service Level Agreement. Critical severity incidents receive
+a guaranteed initial response within 30 minutes. VantageShield commits
+to 99.99% platform uptime, with service credits detailed in Appendix C.
+
+Section 4.4 Deployment. Due to the inclusion of MDR onboarding,
+including SOC integration and tuning of detection rules to the client
+environment, typical deployment timelines range from 10 to 12 weeks.
+
+Section 4.5 Support. Clients on the premium tier receive a named
+dedicated support engineer available 24/7 for the duration of the
+contract term.
+
+Note: proposal does not mention gaming industry experience or embedded
+kiosk device compatibility anywhere. General enterprise focus only, no
+reference clients in gaming provided.

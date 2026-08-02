@@ -1,0 +1,10 @@
+rough thoughts on what matters for the EDR vendor decision, not organized yet
+
+- cost matters but its not the only thing. budget target is roughly $45/seat or under, above that needs to buy something extra to justify it
+- SLA response time is a big deal, floor systems run 24/7, cant have a critical issue sit for hours
+- uptime guarantee, higher is better obviously but need to weigh how much that actually matters vs response time
+- security certs, security team wants SOC 2 Type II at minimum, FedRAMP is nice to have but not a hard requirement for us
+- deployment timeline, want this live before next fiscal year starts, so faster is better, especially want to avoid rollout during high season
+- support model, ideally 24/7 across all tiers not just tier 1
+- compatibility with gaming floor kiosk and embedded devices, this is important, a couple vendors havent confirmed this yet
+- havent actually weighted any of this yet, need to figure out which of these matter most relative to each other before this becomes a real scoring system

@@ -1,0 +1,11 @@
+Discovery call notes - SentryPoint Security
+7/14, taken live, not cleaned up
+
+- talked to their sales eng, Dana R.
+- pricing $42 per endpoint per year, 500 seat minimum
+- said they're SOC 2 Type II certified. asked about FedRAMP, said "in progress, targeting Q3 next year" so not yet
+- SLA - 4 hour response for critical tickets, 99.9% uptime guarantee, credits if missed but capped at 10% of monthly fee
+- deployment timeline 6-8 weeks, they assign a dedicated onboarding engineer for that window
+- support: 24/7 phone for tier 1 issues, tier 2 escalation is business hours only (7am-6pm CT)
+- asked specifically about gaming floor kiosk devices and embedded systems, they hedged, said "should be fine but we'd want to run a compatibility check first" - not confirmed
+- follow up needed on kiosk compatibility before we could move forward with them

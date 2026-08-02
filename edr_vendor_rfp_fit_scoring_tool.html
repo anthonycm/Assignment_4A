@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDR Vendor RFP Fit Scoring Tool</title>
+<style>
+  :root {
+    --primary-blue: #007FB2;
+    --primary-pink: #ED1C8F;
+    --secondary-blue: #003A70;
+    --secondary-gray: #E1E1E1;
+    --strong-fit: #006647;
+    --consider: #FDB845;
+    --not-recommended: #961A4B;
+    --text-dark: #1a1a1a;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: #f4f6f7;
+    color: var(--text-dark);
+    margin: 0;
+    padding: 24px;
+    line-height: 1.4;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: var(--secondary-blue);
+    color: var(--white);
+    padding: 20px 28px;
+    border-radius: 8px 8px 0 0;
+  }
+
+  header h1 {
+    margin: 0 0 6px 0;
+    font-size: 1.5rem;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--secondary-gray);
+    font-size: 0.92rem;
+    max-width: 760px;
+  }
+
+  .body-wrap {
+    background: var(--white);
+    border: 1px solid var(--secondary-gray);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 24px 28px 32px 28px;
+  }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--secondary-gray);
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 10px 16px;
+    border: none;
+    font-weight: 600;
+    transition: opacity 0.15s ease;
+  }
+
+  button:hover { opacity: 0.85; }
+  button:active { opacity: 0.7; }
+
+  .btn-preset {
+    background: var(--primary-blue);
+    color: var(--white);
+  }
+
+  .btn-reset {
+    background: var(--white);
+    color: var(--primary-pink);
+    border: 2px solid var(--primary-pink);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 380px) 1fr;
+    gap: 28px;
+  }
+
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  fieldset {
+    border: 1px solid var(--secondary-gray);
+    border-radius: 8px;
+    padding: 18px 18px 8px 18px;
+    margin: 0 0 18px 0;
+  }
+
+  legend {
+    font-weight: 700;
+    color: var(--secondary-blue);
+    padding: 0 6px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-dark);
+  }
+
+  .field .hint {
+    font-size: 0.75rem;
+    color: #666;
+    font-weight: 400;
+    display: block;
+    margin-top: 2px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #b9b9b9;
+    border-radius: 5px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    background: var(--white);
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  select:focus {
+    outline: 2px solid var(--primary-blue);
+    outline-offset: 1px;
+  }
+
+  .checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .checkbox-field input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-pink);
+    cursor: pointer;
+  }
+
+  .checkbox-field label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .result-panel {
+    border-radius: 8px;
+    padding: 22px;
+    min-height: 100%;
+  }
+
+  .status-card {
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    color: var(--white);
+  }
+
+  .status-card.disqualified {
+    background: var(--secondary-gray);
+    border: 3px solid var(--primary-pink);
+    color: var(--text-dark);
+  }
+
+  .status-card.strong-fit { background: var(--strong-fit); }
+  .status-card.consider { background: var(--consider); color: var(--text-dark); }
+  .status-card.not-recommended { background: var(--not-recommended); }
+  .status-card.empty {
+    background: var(--secondary-gray);
+    color: #555;
+    border: 1px dashed #aaa;
+  }
+
+  .status-card h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.3rem;
+  }
+
+  .status-card .score-big {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin: 4px 0;
+  }
+
+  .status-card .status-sub {
+    font-size: 0.88rem;
+    opacity: 0.95;
+  }
+
+  .status-card.disqualified h2 {
+    color: var(--primary-pink);
+  }
+
+  table.breakdown {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  table.breakdown caption {
+    text-align: left;
+    font-weight: 700;
+    color: var(--secondary-blue);
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  table.breakdown th,
+  table.breakdown td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--secondary-gray);
+  }
+
+  table.breakdown th {
+    background: var(--secondary-gray);
+    color: var(--secondary-blue);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  table.breakdown td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.breakdown tfoot td {
+    font-weight: 700;
+    border-bottom: none;
+    border-top: 2px solid var(--secondary-blue);
+    color: var(--secondary-blue);
+  }
+
+  .vendor-name-display {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--secondary-blue);
+    margin-bottom: 10px;
+  }
+
+  .gate-note {
+    font-size: 0.85rem;
+    margin-top: 10px;
+    color: var(--text-dark);
+  }
+
+  .footnote {
+    font-size: 0.76rem;
+    color: #777;
+    margin-top: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>EDR Vendor RFP Fit Scoring Tool</h1>
+    <p>Scores a single endpoint security (EDR) vendor response against the weighted rubric. SOC 2 Type II is a hard gate; every other field feeds a weighted composite score out of 100.</p>
+  </header>
+
+  <div class="body-wrap">
+
+    <div class="presets">
+      <button class="btn-preset" id="preset-sentrypoint" type="button">Load SentryPoint Security</button>
+      <button class="btn-preset" id="preset-northguard" type="button">Load NorthGuard Endpoint</button>
+      <button class="btn-preset" id="preset-vantageshield" type="button">Load VantageShield Enterprise Security</button>
+      <button class="btn-reset" id="reset-btn" type="button">Reset All Fields</button>
+    </div>
+
+    <div class="layout">
+
+      <div class="input-column">
+
+        <fieldset>
+          <legend>Vendor</legend>
+          <div class="field">
+            <label for="vendorName">Vendor name</label>
+            <input type="text" id="vendorName" placeholder="e.g. Acme EDR Corp">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cost and SLA</legend>
+          <div class="field">
+            <label for="cost">Cost per endpoint per year (USD)</label>
+            <input type="number" id="cost" min="0" step="0.01" placeholder="e.g. 42">
+          </div>
+          <div class="field">
+            <label for="sla">SLA critical response time (minutes)</label>
+            <input type="number" id="sla" min="0" step="1" placeholder="e.g. 60">
+          </div>
+          <div class="field">
+            <label for="uptime">Uptime guarantee (%)</label>
+            <input type="number" id="uptime" min="0" max="100" step="0.01" placeholder="e.g. 99.95">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Certifications</legend>
+          <div class="checkbox-field">
+            <input type="checkbox" id="soc2">
+            <label for="soc2">SOC 2 Type II certified (required, hard gate)</label>
+          </div>
+          <div class="checkbox-field">
+            <input type="checkbox" id="fedramp">
+            <label for="fedramp">FedRAMP authorized (bonus)</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Deployment and Support</legend>
+          <div class="field">
+            <label for="deployment">Deployment timeline (weeks)</label>
+            <input type="number" id="deployment" min="0" step="1" placeholder="e.g. 7">
+          </div>
+          <div class="field">
+            <label for="supportHours">Support hours</label>
+            <select id="supportHours">
+              <option value="">Select an option</option>
+              <option value="247">24/7, all tiers</option>
+              <option value="business">Business hours only for Tier 2+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="kiosk">Gaming floor kiosk compatibility</label>
+            <select id="kiosk">
+              <option value="">Select an option</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="notconfirmed">Not confirmed</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </fieldset>
+
+      </div>
+
+      <div class="output-column">
+        <div class="result-panel" id="resultPanel">
+          <div class="status-card empty" id="statusCard">
+            <h2>No score yet</h2>
+            <p class="status-sub">Fill in the fields on the left, or load a preset, to see a fit score.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="footnote">Weights: SLA response time 25%, kiosk compatibility 20%, cost 15%, deployment timeline 15%, support hours 10%, uptime 10%, FedRAMP bonus 5%. Tiers: 80+ Strong Fit, 60-79 Consider with Conditions, below 60 Not Recommended. SOC 2 Type II must be checked or the vendor is disqualified before any weighted score is calculated.</p>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var els = {
+    vendorName: document.getElementById("vendorName"),
+    cost: document.getElementById("cost"),
+    sla: document.getElementById("sla"),
+    uptime: document.getElementById("uptime"),
+    soc2: document.getElementById("soc2"),
+    fedramp: document.getElementById("fedramp"),
+    deployment: document.getElementById("deployment"),
+    supportHours: document.getElementById("supportHours"),
+    kiosk: document.getElementById("kiosk")
+  };
+
+  var statusCard = document.getElementById("statusCard");
+  var resultPanel = document.getElementById("resultPanel");
+
+  // Category weights, expressed as fractions of the 100-point composite.
+  var WEIGHTS = {
+    sla: 0.25,
+    kiosk: 0.20,
+    cost: 0.15,
+    deployment: 0.15,
+    support: 0.10,
+    uptime: 0.10,
+    fedramp: 0.05
+  };
+
+  function clamp(value, low, high) {
+    return Math.max(low, Math.min(high, value));
+  }
+
+  // Cost decline curve.
+  // Full credit (100) at or below the $45/seat soft target pulled from the vendor notes.
+  // Above $45, credit declines linearly and hits zero at $90/seat, twice the target.
+  // In other words, every dollar spent above the target costs about 2.22 points of
+  // category credit, so paying double the target price wipes out the category entirely.
+  function scoreCost(cost) {
+    var target = 45;
+    var zeroPoint = 90;
+    if (cost <= target) return 100;
+    if (cost >= zeroPoint) return 0;
+    return 100 - ((cost - target) / (zeroPoint - target)) * 100;
+  }
+
+  // SLA response time curve.
+  // Full credit at 30 minutes or faster, matching the fastest guaranteed response seen
+  // in vendor submissions. Credit declines linearly to zero at 480 minutes (8 hours),
+  // treated as the outer bound of acceptable for systems that run 24/7 on a gaming floor.
+  function scoreSla(minutes) {
+    var fullCreditAt = 30;
+    var zeroCreditAt = 480;
+    if (minutes <= fullCreditAt) return 100;
+    if (minutes >= zeroCreditAt) return 0;
+    return 100 - ((minutes - fullCreditAt) / (zeroCreditAt - fullCreditAt)) * 100;
+  }
+
+  // Deployment timeline curve.
+  // Full credit at 4 weeks or faster (fastest submitted timeline). Credit declines
+  // linearly to zero at 16 weeks, giving room past the slowest submitted timeline
+  // before a vendor loses the category outright.
+  function scoreDeployment(weeks) {
+    var fullCreditAt = 4;
+    var zeroCreditAt = 16;
+    if (weeks <= fullCreditAt) return 100;
+    if (weeks >= zeroCreditAt) return 0;
+    return 100 - ((weeks - fullCreditAt) / (zeroCreditAt - fullCreditAt)) * 100;
+  }
+
+  // Uptime curve.
+  // 99.99% (the strongest submitted guarantee) scores full credit. 99.0% or below
+  // scores zero. Linear in between, since all submitted vendors already cluster in
+  // the 99.9 to 99.99 range and the practical differentiation is small.
+  function scoreUptime(pct) {
+    var floor = 99.0;
+    var ceiling = 99.99;
+    if (pct >= ceiling) return 100;
+    if (pct <= floor) return 0;
+    return ((pct - floor) / (ceiling - floor)) * 100;
+  }
+
+  function scoreKiosk(value) {
+    if (value === "confirmed") return 100;
+    if (value === "notconfirmed") return 50;
+    if (value === "no") return 0;
+    return 0;
+  }
+
+  function scoreSupport(value) {
+    // 24/7 across all tiers gets full credit. Business-hours-only for Tier 2+ still
+    // covers Tier 1 around the clock, so it earns half credit rather than zero.
+    if (value === "247") return 100;
+    if (value === "business") return 50;
+    return 0;
+  }
+
+  function scoreFedramp(checked) {
+    return checked ? 100 : 0;
+  }
+
+  function fmt(n, digits) {
+    if (digits === undefined) digits = 1;
+    return n.toFixed(digits);
+  }
+
+  function getInputs() {
+    return {
+      vendorName: els.vendorName.value.trim(),
+      cost: els.cost.value === "" ? null : parseFloat(els.cost.value),
+      sla: els.sla.value === "" ? null : parseFloat(els.sla.value),
+      uptime: els.uptime.value === "" ? null : parseFloat(els.uptime.value),
+      soc2: els.soc2.checked,
+      fedramp: els.fedramp.checked,
+      deployment: els.deployment.value === "" ? null : parseFloat(els.deployment.value),
+      supportHours: els.supportHours.value,
+      kiosk: els.kiosk.value
+    };
+  }
+
+  function hasAnyInput(inputs) {
+    return inputs.vendorName !== "" ||
+      inputs.cost !== null ||
+      inputs.sla !== null ||
+      inputs.uptime !== null ||
+      inputs.soc2 ||
+      inputs.fedramp ||
+      inputs.deployment !== null ||
+      inputs.supportHours !== "" ||
+      inputs.kiosk !== "";
+  }
+
+  function tierFor(score) {
+    if (score >= 80) return { label: "Strong Fit", cls: "strong-fit" };
+    if (score >= 60) return { label: "Consider with Conditions", cls: "consider" };
+    return { label: "Not Recommended", cls: "not-recommended" };
+  }
+
+  function renderEmpty() {
+    statusCard.className = "status-card empty";
+    statusCard.innerHTML =
+      "<h2>No score yet</h2>" +
+      "<p class=\"status-sub\">Fill in the fields on the left, or load a preset, to see a fit score.</p>";
+    var existingTable = document.getElementById("breakdownWrap");
+    if (existingTable) existingTable.remove();
+  }
+
+  function renderDisqualified(inputs) {
+    statusCard.className = "status-card disqualified";
+    var name = inputs.vendorName || "This vendor";
+    statusCard.innerHTML =
+      "<h2>Disqualified</h2>" +
+      "<p class=\"status-sub\">" + escapeHtml(name) + " is missing required SOC 2 Type II certification.</p>" +
+      "<p class=\"gate-note\">SOC 2 Type II is a hard gate. No weighted score is calculated while this box is unchecked, regardless of any other field.</p>";
+    var existingTable = document.getElementById("breakdownWrap");
+    if (existingTable) existingTable.remove();
+  }
+
+  function escapeHtml(str) {
+    var div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function renderScored(inputs) {
+    var subscores = {
+      sla: scoreSla(inputs.sla === null ? 480 : inputs.sla),
+      kiosk: scoreKiosk(inputs.kiosk),
+      cost: scoreCost(inputs.cost === null ? 90 : inputs.cost),
+      deployment: scoreDeployment(inputs.deployment === null ? 16 : inputs.deployment),
+      support: scoreSupport(inputs.supportHours),
+      uptime: scoreUptime(inputs.uptime === null ? 99.0 : inputs.uptime),
+      fedramp: scoreFedramp(inputs.fedramp)
+    };
+
+    var contributions = {};
+    var total = 0;
+    Object.keys(WEIGHTS).forEach(function (key) {
+      var contribution = subscores[key] * WEIGHTS[key];
+      contributions[key] = contribution;
+      total += contribution;
+    });
+
+    var tier = tierFor(total);
+    var name = inputs.vendorName || "This vendor";
+
+    statusCard.className = "status-card " + tier.cls;
+    statusCard.innerHTML =
+      "<div class=\"vendor-name-display\" style=\"color:inherit; opacity:0.85;\">" + escapeHtml(name) + "</div>" +
+      "<h2>" + tier.label + "</h2>" +
+      "<div class=\"score-big\">" + fmt(total, 1) + " / 100</div>" +
+      "<p class=\"status-sub\">SOC 2 Type II gate passed. Composite score reflects the weighted categories below.</p>";
+
+    var rows = [
+      ["SLA critical response time", inputs.sla === null ? "not entered" : inputs.sla + " min", WEIGHTS.sla, subscores.sla, contributions.sla],
+      ["Kiosk compatibility", kioskLabel(inputs.kiosk), WEIGHTS.kiosk, subscores.kiosk, contributions.kiosk],
+      ["Cost per endpoint per year", inputs.cost === null ? "not entered" : "$" + inputs.cost, WEIGHTS.cost, subscores.cost, contributions.cost],
+      ["Deployment timeline", inputs.deployment === null ? "not entered" : inputs.deployment + " weeks", WEIGHTS.deployment, subscores.deployment, contributions.deployment],
+      ["Support hours", supportLabel(inputs.supportHours), WEIGHTS.support, subscores.support, contributions.support],
+      ["Uptime guarantee", inputs.uptime === null ? "not entered" : inputs.uptime + "%", WEIGHTS.uptime, subscores.uptime, contributions.uptime],
+      ["FedRAMP authorized (bonus)", inputs.fedramp ? "Yes" : "No", WEIGHTS.fedramp, subscores.fedramp, contributions.fedramp]
+    ];
+
+    var tableHtml = "<div id=\"breakdownWrap\">" +
+      "<table class=\"breakdown\">" +
+      "<caption>Per-category breakdown</caption>" +
+      "<thead><tr>" +
+      "<th>Category</th><th>Input</th><th class=\"num\">Weight</th><th class=\"num\">Subscore /100</th><th class=\"num\">Weighted points</th>" +
+      "</tr></thead><tbody>";
+
+    rows.forEach(function (row) {
+      tableHtml += "<tr>" +
+        "<td>" + row[0] + "</td>" +
+        "<td>" + row[1] + "</td>" +
+        "<td class=\"num\">" + fmt(row[2] * 100, 0) + "%</td>" +
+        "<td class=\"num\">" + fmt(row[3], 1) + "</td>" +
+        "<td class=\"num\">" + fmt(row[4], 2) + "</td>" +
+        "</tr>";
+    });
+
+    tableHtml += "</tbody><tfoot><tr>" +
+      "<td colspan=\"4\">Composite score</td>" +
+      "<td class=\"num\">" + fmt(total, 2) + "</td>" +
+      "</tr></tfoot></table></div>";
+
+    var existingTable = document.getElementById("breakdownWrap");
+    if (existingTable) existingTable.remove();
+    resultPanel.insertAdjacentHTML("beforeend", tableHtml);
+  }
+
+  function kioskLabel(value) {
+    if (value === "confirmed") return "Confirmed";
+    if (value === "notconfirmed") return "Not confirmed";
+    if (value === "no") return "No";
+    return "not entered";
+  }
+
+  function supportLabel(value) {
+    if (value === "247") return "24/7, all tiers";
+    if (value === "business") return "Business hours only, Tier 2+";
+    return "not entered";
+  }
+
+  function recalculate() {
+    var inputs = getInputs();
+
+    if (!hasAnyInput(inputs)) {
+      renderEmpty();
+      return;
+    }
+
+    if (!inputs.soc2) {
+      renderDisqualified(inputs);
+      return;
+    }
+
+    renderScored(inputs);
+  }
+
+  function attachListeners() {
+    Object.keys(els).forEach(function (key) {
+      var el = els[key];
+      var evt = (el.tagName === "SELECT" || el.type === "checkbox") ? "change" : "input";
+      el.addEventListener(evt, recalculate);
+    });
+  }
+
+  function clearAll() {
+    els.vendorName.value = "";
+    els.cost.value = "";
+    els.sla.value = "";
+    els.uptime.value = "";
+    els.soc2.checked = false;
+    els.fedramp.checked = false;
+    els.deployment.value = "";
+    els.supportHours.value = "";
+    els.kiosk.value = "";
+    recalculate();
+  }
+
+  function loadPreset(preset) {
+    els.vendorName.value = preset.vendorName;
+    els.cost.value = preset.cost;
+    els.sla.value = preset.sla;
+    els.uptime.value = preset.uptime;
+    els.soc2.checked = preset.soc2;
+    els.fedramp.checked = preset.fedramp;
+    els.deployment.value = preset.deployment;
+    els.supportHours.value = preset.supportHours;
+    els.kiosk.value = preset.kiosk;
+    recalculate();
+  }
+
+  var PRESETS = {
+    sentrypoint: {
+      vendorName: "SentryPoint Security",
+      cost: 42,
+      sla: 240,
+      uptime: 99.9,
+      soc2: true,
+      fedramp: false,
+      deployment: 7,
+      supportHours: "business",
+      kiosk: "notconfirmed"
+    },
+    northguard: {
+      vendorName: "NorthGuard Endpoint",
+      cost: 38,
+      sla: 60,
+      uptime: 99.95,
+      soc2: false,
+      fedramp: false,
+      deployment: 4,
+      supportHours: "247",
+      kiosk: "confirmed"
+    },
+    vantageshield: {
+      vendorName: "VantageShield Enterprise Security",
+      cost: 55,
+      sla: 30,
+      uptime: 99.99,
+      soc2: true,
+      fedramp: true,
+      deployment: 11,
+      supportHours: "247",
+      kiosk: "no"
+    }
+  };
+
+  document.getElementById("preset-sentrypoint").addEventListener("click", function () {
+    loadPreset(PRESETS.sentrypoint);
+  });
+  document.getElementById("preset-northguard").addEventListener("click", function () {
+    loadPreset(PRESETS.northguard);
+  });
+  document.getElementById("preset-vantageshield").addEventListener("click", function () {
+    loadPreset(PRESETS.vantageshield);
+  });
+  document.getElementById("reset-btn").addEventListener("click", clearAll);
+
+  attachListeners();
+  recalculate();
+})();
+</script>
+
+</body>
+</html>
