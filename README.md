@@ -1,3 +1,10 @@
+## Live tool
+
+[Open the vendor RFP scoring tool]https://anthonycm.github.io/Assignment_4A/
+
+If the live link is ever down, download `[filename].html` from this repo
+and open it directly in any browser. No install or server required.
+
 # EDR Vendor RFP Fit Scoring Tool
 
 A single-file HTML tool for scoring EDR (endpoint security) vendor RFP responses against a weighted rubric, built for a real vendor decision among SentryPoint Security, NorthGuard Endpoint, and VantageShield Enterprise Security.
